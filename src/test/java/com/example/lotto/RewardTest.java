@@ -80,15 +80,15 @@ class RewardTest {
     }
 
     @Test
-    void 기본은_다음_회차_5줄까지() throws Exception {
+    void 기본은_다음_회차_10줄까지() throws Exception {
         mvc.perform(get("/api/my/rewards").with(user("gamer").roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.round").value(3))
-                .andExpect(jsonPath("$.limit").value(5))
+                .andExpect(jsonPath("$.limit").value(10))
                 .andExpect(jsonPath("$.today[0].done").value(false));
-        save("gamer", null, 5).andExpect(status().isCreated());
+        save("gamer", null, 10).andExpect(status().isCreated());
         save("gamer", null, 1).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(containsString("5줄까지")));
+                .andExpect(jsonPath("$.message").value(containsString("10줄까지")));
         // 지난 회차 기록은 보상과 상관없이 100줄까지
         save("gamer", 2, 10).andExpect(status().isCreated());
     }
@@ -97,10 +97,11 @@ class RewardTest {
     void 출석은_하루_한_번_한_줄() throws Exception {
         attend("gamer").andExpect(status().isOk())
                 .andExpect(jsonPath("$.granted").value(true))
-                .andExpect(jsonPath("$.limit").value(6))
+                .andExpect(jsonPath("$.limit").value(11))
                 .andExpect(jsonPath("$.today[0].done").value(true));
-        attend("gamer").andExpect(jsonPath("$.granted").value(false)).andExpect(jsonPath("$.limit").value(6));
-        save("gamer", null, 6).andExpect(status().isCreated());
+        attend("gamer").andExpect(jsonPath("$.granted").value(false)).andExpect(jsonPath("$.limit").value(11));
+        save("gamer", null, 10).andExpect(status().isCreated());
+        save("gamer", null, 1).andExpect(status().isCreated());
         save("gamer", null, 1).andExpect(status().isBadRequest());
     }
 
@@ -113,24 +114,25 @@ class RewardTest {
                 .andExpect(jsonPath("$.reward.granted").value(true))
                 .andExpect(jsonPath("$.reward.slots").value(2))
                 .andExpect(jsonPath("$.reward.round").value(3))
-                .andExpect(jsonPath("$.reward.limit").value(7));
+                .andExpect(jsonPath("$.reward.limit").value(12));
         play("catch", "gamer", 55).andExpect(jsonPath("$.reward.granted").value(false))
                 .andExpect(jsonPath("$.reward.claimedToday").value(true));
         play("runner", "gamer", 25).andExpect(jsonPath("$.reward.granted").value(true))
-                .andExpect(jsonPath("$.reward.limit").value(9));
+                .andExpect(jsonPath("$.reward.limit").value(14));
 
-        mvc.perform(get("/api/my/tickets").with(user("gamer").roles("USER"))).andExpect(jsonPath("$.nextLimit").value(9));
-        save("gamer", null, 9).andExpect(status().isCreated());
+        mvc.perform(get("/api/my/tickets").with(user("gamer").roles("USER"))).andExpect(jsonPath("$.nextLimit").value(14));
+        save("gamer", null, 10).andExpect(status().isCreated());
+        save("gamer", null, 4).andExpect(status().isCreated());
         save("gamer", null, 1).andExpect(status().isBadRequest());
     }
 
     @Test
     void 추첨이_끝나면_보상은_다음_회차에_넘어가지_않는다() throws Exception {
-        attend("gamer").andExpect(jsonPath("$.limit").value(6));
+        attend("gamer").andExpect(jsonPath("$.limit").value(11));
         draws.save(new Draw(3, 13, 14, 15, 16, 17, 18));
         mvc.perform(get("/api/my/rewards").with(user("gamer").roles("USER")))
                 .andExpect(jsonPath("$.round").value(4))
-                .andExpect(jsonPath("$.limit").value(5))
+                .andExpect(jsonPath("$.limit").value(10))
                 .andExpect(jsonPath("$.today[0].done").value(true));   // 오늘 출석은 이미 함
     }
 

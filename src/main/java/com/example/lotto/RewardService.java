@@ -17,7 +17,7 @@ import java.util.*;
 @Service
 public class RewardService {
 
-    public static final int BASE = 5;
+    public static final int BASE = 10;
     public static final int MAX = TicketService.MAX_PER_ROUND;
     public static final int ATTEND_SLOTS = 1;
     public static final int GAME_SLOTS = 2;
@@ -29,8 +29,8 @@ public class RewardService {
     private final Map<String, Integer> goals;   // 게임별 목표 점수
 
     public RewardService(RewardSlotRepository rewards, MemberRepository members, DrawRepository draws,
-                         @Value("${lotto.reward.catch-score:300}") int catchGoal,
-                         @Value("${lotto.reward.runner-score:300}") int runnerGoal) {
+                         @Value("${lotto.reward.catch-score:200}") int catchGoal,
+                         @Value("${lotto.reward.runner-score:200}") int runnerGoal) {
         this.rewards = rewards;
         this.members = members;
         this.draws = draws;

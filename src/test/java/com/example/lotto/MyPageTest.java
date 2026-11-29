@@ -85,18 +85,18 @@ class MyPageTest {
 
     @Test
     void 번호를_만들기만_해도_선점_슬롯을_쓴다() throws Exception {
-        // 기본 5줄: 2줄 만들기 → 저장하지 않아도 2줄 사용
-        List<List<Integer>> first = gen("buyer", 2);
+        // 기본 10줄: 7줄 만들기 → 저장하지 않아도 7줄 사용
+        List<List<Integer>> first = gen("buyer", 7);
         mvc.perform(get("/api/my/tickets").with(user("buyer").roles("USER")))
-                .andExpect(jsonPath("$.nextLimit").value(5))
-                .andExpect(jsonPath("$.nextUsed").value(2))
-                .andExpect(jsonPath("$.nextGenerated").value(2));
+                .andExpect(jsonPath("$.nextLimit").value(10))
+                .andExpect(jsonPath("$.nextUsed").value(7))
+                .andExpect(jsonPath("$.nextGenerated").value(7));
 
         // 만든 번호를 저장하면 슬롯이 더 들지 않고, 직접 입력은 한 줄에 한 슬롯
         save("buyer", "{\"sets\":[" + first.get(0) + "],\"caseNo\":0}").andExpect(status().isCreated());
         save("buyer", "{\"sets\":[[1,2,3,4,5,6]]}").andExpect(status().isCreated());
         mvc.perform(get("/api/my/tickets").with(user("buyer").roles("USER")))
-                .andExpect(jsonPath("$.nextUsed").value(3))
+                .andExpect(jsonPath("$.nextUsed").value(8))
                 .andExpect(jsonPath("$.nextManual").value(1));
 
         // 남은 2줄보다 많이는 못 만든다
@@ -111,7 +111,7 @@ class MyPageTest {
         save("buyer", "{\"sets\":[" + second.get(0) + "," + second.get(1) + "," + first.get(1) + "],\"caseNo\":0}")
                 .andExpect(status().isCreated());
         mvc.perform(get("/api/my/tickets").with(user("buyer").roles("USER")))
-                .andExpect(jsonPath("$.nextUsed").value(5))
+                .andExpect(jsonPath("$.nextUsed").value(10))
                 .andExpect(jsonPath("$.tickets.length()").value(5));
 
         // 다른 회원은 그대로
