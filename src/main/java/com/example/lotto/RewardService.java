@@ -30,11 +30,12 @@ public class RewardService {
 
     public RewardService(RewardSlotRepository rewards, MemberRepository members, DrawRepository draws,
                          @Value("${lotto.reward.catch-score:200}") int catchGoal,
-                         @Value("${lotto.reward.runner-score:200}") int runnerGoal) {
+                         @Value("${lotto.reward.runner-score:200}") int runnerGoal,
+                         @Value("${lotto.reward.memory-score:200}") int memoryGoal) {
         this.rewards = rewards;
         this.members = members;
         this.draws = draws;
-        this.goals = Map.of("catch", catchGoal, "runner", runnerGoal);
+        this.goals = Map.of("catch", catchGoal, "runner", runnerGoal, "memory", memoryGoal);
     }
 
     static LocalDate today() { return LocalDate.now(Member.ZONE); }
@@ -119,6 +120,7 @@ public class RewardService {
         today.add(rule("attend", "출석 체크", ATTEND_SLOTS, null, doneToday));
         today.add(rule("catch", "번호 캐치", GAME_SLOTS, goals.get("catch"), doneToday));
         today.add(rule("runner", "공 점프 러너", GAME_SLOTS, goals.get("runner"), doneToday));
+        today.add(rule("memory", "번호 기억", GAME_SLOTS, goals.get("memory"), doneToday));
 
         List<Map<String, Object>> history = got.stream().map(r -> {
             Map<String, Object> h = new LinkedHashMap<>();

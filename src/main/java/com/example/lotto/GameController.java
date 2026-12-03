@@ -7,7 +7,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.Map;
 
-/** 미니 게임 (game: runner, catch): 순위·실시간 스트림은 누구나, 점수 기록은 로그인한 회원 */
+/** 미니 게임 (game: runner, catch, memory): 순위·실시간 스트림은 누구나, 점수 기록은 로그인한 회원 */
 @RestController
 @RequestMapping("/api/game")
 public class GameController {

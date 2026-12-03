@@ -20,7 +20,8 @@ public class GameService {
     record Rule(double maxPointsPerSec, int grace) {}
     static final Map<String, Rule> GAMES = Map.of(
             "runner", new Rule(30, 30),    // BallRunner: 최고 속도 1000px/s ÷ 40px = 초당 25점
-            "catch", new Rule(60, 60));    // CatchGame: 한 개 최대 20점, 공은 많아야 0.34초마다 하나
+            "catch", new Rule(60, 60),     // CatchGame: 한 개 최대 20점, 공은 많아야 0.34초마다 하나
+            "memory", new Rule(40, 60));   // MemoryGame: 한 판 최대 105점(7개×10 + 보너스 35), 한 판은 5초 이상 걸림
     private static final long RUN_TTL_MS = 60 * 60 * 1000L;
 
     private record Run(String id, long startedAt) {}

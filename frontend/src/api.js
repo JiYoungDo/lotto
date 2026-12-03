@@ -111,7 +111,7 @@ export const sendAdminChat = (memberId, content) => request(`/api/admin/chats/${
 export const readAdminChat = (memberId) => request(`/api/admin/chats/${memberId}/read`, { method: 'POST' })
 
 
-// 미니 게임 (game: 'runner' 공 점프 러너, 'catch' 번호 캐치)
+// 미니 게임 (game: 'runner' 공 점프 러너, 'catch' 번호 캐치, 'memory' 번호 기억)
 export const fetchGameRanking = (game) => request(`/api/game/${game}/ranking`)
 export const fetchMyGame = (game) => request(`/api/game/${game}/me`)
 export const startGameRun = (game) => request(`/api/game/${game}/runs`, { method: 'POST' })

@@ -191,8 +191,8 @@ export default function MyPage() {
 
 // ---------- 출석·게임 보상 슬롯 ----------
 
-const REWARD_LABEL = { attend: '출석 체크', catch: '번호 캐치', runner: '공 점프 러너' }
-const GAME_LINK = { catch: '/draws#catch', runner: '/draws#runner' }
+const REWARD_LABEL = { attend: '출석 체크', catch: '번호 캐치', runner: '공 점프 러너', memory: '번호 기억' }
+const GAME_LINK = { catch: '/draws#catch', runner: '/draws#runner', memory: '/draws#memory' }
 
 function RewardPanel({ rewards: r, used, generated, manual, onAttend }) {
   if (!r) return null

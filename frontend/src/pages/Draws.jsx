@@ -5,6 +5,7 @@ import { useAuth } from '../auth.js'
 import PoolStatus from '../components/PoolStatus.jsx'
 import BallRunner from '../components/BallRunner.jsx'
 import CatchGame from '../components/CatchGame.jsx'
+import MemoryGame from '../components/MemoryGame.jsx'
 import AdSlot from '../components/AdSlot.jsx'
 import InstallGuide from '../components/InstallGuide.jsx'
 import Balls from '../components/Balls.jsx'
@@ -84,6 +85,7 @@ export default function Draws() {
       <AdSlot type="inline" />
       <BallRunner />
       <CatchGame />
+      <MemoryGame />
     </>
   )
 }
