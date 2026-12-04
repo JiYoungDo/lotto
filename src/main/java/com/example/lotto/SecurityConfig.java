@@ -19,6 +19,7 @@ import java.io.IOException;
  * - 회차 조회(GET /api/draws)와 분석(GET /api/analysis)은 누구나 볼 수 있다.
  * - 회원가입(POST /api/auth/signup)은 누구나 할 수 있다. 회원 정보는 DB(member 테이블)에 저장된다.
  * - 커뮤니티 글 읽기·실시간 스트림은 누구나, 글쓰기·삭제는 로그인한 회원만 할 수 있다.
+ * - 가설 요청 게시판(/api/requests)은 읽기는 누구나, 메모 붙이기·지우기는 로그인한 회원, 개발 완료 표시(/api/admin/requests)는 관리자만.
  * - 마이페이지(/api/my/**: 번호 생성, 구매 번호 관리)는 로그인한 회원 본인만 쓸 수 있다.
  * - 관리자 채팅(/api/chat/**)은 로그인한 회원 중 당첨 기록이 있는 회원만 (ChatService에서 확인).
  * - 회차 추가·엑셀 업로드 등 나머지 /api 요청은 관리자(ROLE_ADMIN)만 할 수 있다.
@@ -37,9 +38,9 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()   // 실시간 스트림(SSE)·오류 응답
                 .requestMatchers(HttpMethod.GET, "/api/draws", "/api/draws/pool", "/api/draws/stream", "/api/draws/*", "/api/analysis", "/api/auth/me", "/api/auth/available", "/api/community/**",
-                        "/api/game/*/ranking", "/api/game/stream", "/api/try/**").permitAll()
+                        "/api/game/*/ranking", "/api/game/stream", "/api/try/**", "/api/requests").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/signup").permitAll()
-                .requestMatchers("/api/auth/password", "/api/auth/nickname", "/api/auth/withdraw", "/api/auth/agree", "/api/community/**", "/api/my/**", "/api/chat/**", "/api/game/**").authenticated()   // 로그인한 회원
+                .requestMatchers("/api/auth/password", "/api/auth/nickname", "/api/auth/withdraw", "/api/auth/agree", "/api/community/**", "/api/my/**", "/api/chat/**", "/api/game/**", "/api/requests/**").authenticated()   // 로그인한 회원
                 .requestMatchers("/api/**").hasRole("ADMIN")
                 .requestMatchers(h2Console).hasRole("ADMIN")                                 // DB 웹 화면은 관리자만
                 .anyRequest().permitAll())

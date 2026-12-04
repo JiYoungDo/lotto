@@ -680,3 +680,44 @@ input[type=file].input { padding: 10px 16px; height: auto; }
 .ask-chat { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 32px 0 16px; padding: 20px 24px; border-radius: 16px; background: var(--surface-soft); }
 .ask-chat b { font-size: 16px; color: var(--ink); }
 .ask-chat p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+/* ---------- 가설 요청 게시판 (메모 보드) ---------- */
+.req-form { display: grid; gap: 10px; max-width: 640px; padding: 20px; border-radius: 20px; background: var(--canvas); border: 1px solid var(--hairline); }
+.req-form textarea { height: auto; resize: vertical; line-height: 1.5; }
+.req-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.req-login { color: var(--body); }
+.req-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 40px 0 16px; flex-wrap: wrap; }
+.req-toolbar b { color: var(--ink); }
+.req-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.req-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+.req-note {
+  position: relative; display: flex; flex-direction: column; min-height: 200px; padding: 22px 18px 14px;
+  border-radius: 4px; box-shadow: 0 6px 14px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .06);
+  color: #3b3524; transform: rotate(-1deg); transition: transform .15s, filter .2s;
+}
+.req-note:nth-child(3n+2) { transform: rotate(1.2deg); }
+.req-note:nth-child(3n) { transform: rotate(-.4deg); }
+.req-note:hover { transform: rotate(0) translateY(-2px); }
+/* 압정 */
+.req-note::before {
+  content: ''; position: absolute; top: 8px; left: 50%; width: 12px; height: 12px; margin-left: -6px;
+  border-radius: 50%; background: var(--down); box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
+.req-note.yellow { background: #fff4b8; }
+.req-note.pink   { background: #ffd9e2; }
+.req-note.blue   { background: #d6ecff; }
+.req-note.green  { background: #dcf5d3; }
+.req-note.done   { background: #f2f2f2; color: #555; filter: grayscale(1); opacity: .75; }
+.req-note.done::before { background: #888; }
+.req-title { font-size: 16px; font-weight: 700; color: inherit; margin-bottom: 8px; word-break: break-word; }
+.req-body { flex: 1; font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.req-done-note { margin-top: 10px; font-size: 13px; font-weight: 600; }
+.req-meta { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin-top: 14px; font-size: 12px; opacity: .8; }
+.req-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.req-actions button { border: 0; background: rgba(0, 0, 0, .08); color: inherit; font: 600 12px var(--font); padding: 4px 8px; border-radius: 100px; cursor: pointer; }
+.req-actions button:hover { background: rgba(0, 0, 0, .15); }
+.req-stamp {
+  position: absolute; top: 34px; right: 10px; transform: rotate(12deg);
+  padding: 2px 8px; border: 2px solid #333; border-radius: 6px; color: #333;
+  font-size: 12px; font-weight: 800; letter-spacing: 1px; background: rgba(255, 255, 255, .6);
+}

@@ -8,6 +8,7 @@ import CatchGame from '../components/CatchGame.jsx'
 import MemoryGame from '../components/MemoryGame.jsx'
 import AdSlot from '../components/AdSlot.jsx'
 import InstallGuide from '../components/InstallGuide.jsx'
+import RequestBoard from '../components/RequestBoard.jsx'
 import Balls from '../components/Balls.jsx'
 import { useDrawEvents } from '../drawEvents.js'
 import { formatDrawDate, pad2, useCountdown } from '../drawDate.js'
@@ -86,6 +87,7 @@ export default function Draws() {
       <BallRunner />
       <CatchGame />
       <MemoryGame />
+      <RequestBoard />
     </>
   )
 }

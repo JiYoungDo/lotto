@@ -108,7 +108,7 @@ function WithdrawCard() {
         <form onSubmit={onSubmit} noValidate>
           <ul className="withdraw-list">
             <li>계정, 저장한 번호와 메모, 관리자와의 1:1 채팅, 게임 점수가 <b>바로 삭제</b>되고 되살릴 수 없어요.</li>
-            <li>커뮤니티 글은 아래에서 함께 지우지 않으면 작성자가 ‘(탈퇴한 회원)’으로 표시된 채 남아요.</li>
+            <li>커뮤니티 글과 가설 요청 메모는 아래에서 함께 지우지 않으면 작성자가 ‘(탈퇴한 회원)’으로 표시된 채 남아요.</li>
             <li>같은 아이디로 다시 가입할 수 있어요. 자세한 내용은 <Link to="/privacy">개인정보 처리방침</Link>을 확인하세요.</li>
           </ul>
           <div>
@@ -118,7 +118,7 @@ function WithdrawCard() {
           </div>
           <label className="check adult-check">
             <input type="checkbox" checked={deletePosts} onChange={(e) => setDeletePosts(e.target.checked)} />
-            <span>내가 쓴 커뮤니티 글도 모두 지웁니다.</span>
+            <span>내가 쓴 커뮤니티 글과 가설 요청 메모도 모두 지웁니다.</span>
           </label>
           <label className="check adult-check">
             <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />

@@ -20,10 +20,12 @@ public class AuthController {
 
     private final MemberService members;
     private final CommunityService community;
+    private final HypothesisRequestService requests;
 
-    public AuthController(MemberService members, CommunityService community) {
+    public AuthController(MemberService members, CommunityService community, HypothesisRequestService requests) {
         this.members = members;
         this.community = community;
+        this.requests = requests;
     }
 
     // adult: 만 19세 이상 확인, agreeTerms: 이용약관 동의, agreePrivacy: 개인정보 수집·이용 동의 (모두 필수)
@@ -68,7 +70,10 @@ public class AuthController {
     public Map<String, Object> withdraw(Authentication auth, @RequestBody WithdrawRequest req, HttpServletRequest request) {
         String name = auth.getName();
         members.withdraw(name, req.password());
-        if (Boolean.TRUE.equals(req.deletePosts())) community.deleteAllBy(name);
+        if (Boolean.TRUE.equals(req.deletePosts())) {
+            community.deleteAllBy(name);
+            requests.deleteAllBy(name);
+        }
         HttpSession session = request.getSession(false);
         if (session != null) session.invalidate();
         SecurityContextHolder.clearContext();
