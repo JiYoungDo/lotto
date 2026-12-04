@@ -11,9 +11,6 @@
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-> ⚠️ **이 서비스의 분석과 번호는 당첨을 보장하거나 확률을 높이지 않습니다.**
-> 복권을 판매하거나 대행하지 않으며, 만 19세 이상만 이용할 수 있습니다.
-> 도박 문제 상담: 한국도박문제예방치유원 **1336** (24시간 무료)
 
 ---
 
@@ -78,80 +75,3 @@ lotto/
 └─ Caddyfile                          HTTPS 리버스 프록시
 ```
 
-## 로컬에서 실행하기
-
-필요한 것: **JDK 17**, **Node.js 22**
-
-**1) 관리자 계정 설정 (선택)**
-
-`config/application.properties` 파일을 만들고 관리자 비밀번호를 적습니다. 이 파일은 git에 올라가지 않습니다.
-
-```properties
-lotto.admin.username=admin
-lotto.admin.password=원하는-비밀번호
-```
-
-비워 두면 실행할 때마다 임시 비밀번호가 만들어져 서버 로그에 출력됩니다.
-
-**2) 백엔드** (포트 8080)
-
-```bash
-./gradlew bootRun
-```
-
-**3) 프론트엔드** (포트 5173, `/api` 요청은 8080으로 전달됩니다)
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-브라우저에서 <http://localhost:5173> 을 엽니다.
-
-## 테스트
-
-```bash
-./gradlew test
-```
-
-인증·권한, 분석 계산, 엑셀 가져오기, 회원 탈퇴, 채팅, 게임 등 80여 개 테스트가 있습니다.
-
-## 배포 (Docker Compose + Caddy)
-
-서버 한 대에서 `docker compose` 한 줄로 올립니다. HTTPS 인증서는 Caddy가 자동으로 발급합니다.
-
-```bash
-git clone https://github.com/JiYoungDo/lotto.git && cd lotto
-cp .env.example .env     # DOMAIN, 관리자 비밀번호를 채웁니다 (.env 는 git 제외)
-docker compose up -d --build
-```
-
-| 환경 변수 | 설명 |
-|---|---|
-| `DOMAIN` | 서버 IP를 가리키는 내 도메인 (HTTPS 자동 적용) |
-| `LOTTO_ADMIN_USERNAME` / `LOTTO_ADMIN_PASSWORD` | 관리자 계정 |
-| `VITE_ADSENSE_CLIENT` 등 | Google AdSense 게시자·광고 단위 ID (비워 두면 광고 꺼짐) |
-
-- DB는 `lotto-data` 볼륨에 저장되어 컨테이너를 다시 만들어도 유지됩니다.
-- **백업**: `bash deploy/backup.sh` — 앱을 잠깐 멈추고 DB를 압축한 뒤 다시 켭니다. cron으로 매일 실행합니다.
-- 서버 메모리가 작을 때(1GB)는 빌드 중 부족할 수 있어 스왑을 추가하는 것을 권장합니다.
-
-## 보안과 개인정보
-
-- 비밀번호는 BCrypt로 암호화해 저장하고, 이름·이메일·전화번호는 받지 않습니다.
-- 변경 요청에는 CSRF 토큰이 필요하고, 관리자 기능과 DB 화면은 관리자만 접근할 수 있습니다.
-- 로그인(IP당 5분 15회, 아이디당 10분 10회)과 회원가입(IP당 1시간 5회)에 시도 횟수 제한이 있습니다.
-- 운영 환경에서는 H2 콘솔을 끄고, 세션 쿠키에 `Secure`·`HttpOnly`·`SameSite`를 적용합니다.
-
-## 로드맵
-
-- [ ] H2 → PostgreSQL 전환
-- [ ] 당첨 번호 자동 수집
-- [ ] 백업 자동 외부 전송
-- [ ] 미니게임 추가
-
-## 라이선스와 면책
-
-개인 학습·운영 프로젝트입니다. 이 저장소의 분석 결과와 번호는 오락·학습용이며,
-당첨 가능성을 높이지 않습니다.
