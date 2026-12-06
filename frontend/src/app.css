@@ -721,3 +721,36 @@ input[type=file].input { padding: 10px 16px; height: auto; }
   padding: 2px 8px; border: 2px solid #333; border-radius: 6px; color: #333;
   font-size: 12px; font-weight: 800; letter-spacing: 1px; background: rgba(255, 255, 255, .6);
 }
+
+/* ---------- 히어로 광고판 (회차 소개 ↔ 무료 홍보 자동 전환) ---------- */
+.billboard { min-width: 0; }
+.billboard-stage { display: grid; }
+.billboard-slide {
+  grid-area: 1 / 1; opacity: 0; transform: translateY(12px); visibility: hidden;
+  transition: opacity .6s ease, transform .6s ease, visibility 0s linear .6s;
+}
+.billboard-slide.is-active { opacity: 1; transform: none; visibility: visible; transition: opacity .6s ease, transform .6s ease; }
+.billboard-title { color: var(--on-dark); }
+.billboard-accent { color: #ffd43b; }
+.badge-free { background: #ffd43b; color: var(--ink); }
+.billboard-controls { display: flex; align-items: center; gap: 8px; margin-top: 32px; }
+.billboard-dot {
+  position: relative; overflow: hidden; width: 28px; height: 6px; padding: 0; border: 0; border-radius: 100px;
+  background: #2a2d33; cursor: pointer; transition: width .3s ease, background .3s ease;
+}
+.billboard-dot.is-active { width: 48px; background: #3a3e46; }
+.billboard-progress {
+  position: absolute; inset: 0; background: var(--on-dark); transform-origin: left;
+  animation: billboard-fill linear forwards;
+}
+@keyframes billboard-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.billboard-pause {
+  margin-left: 8px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #2a2d33;
+  background: transparent; color: var(--on-dark-soft); font-size: 10px; cursor: pointer;
+}
+.billboard-pause:hover, .billboard-dot:hover { border-color: var(--on-dark-soft); }
+.billboard-dot:focus-visible, .billboard-pause:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .billboard-slide, .billboard-slide.is-active, .billboard-dot { transition: none; transform: none; }
+  .billboard-progress { animation: none; }
+}

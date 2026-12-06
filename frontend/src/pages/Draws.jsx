@@ -10,6 +10,7 @@ import AdSlot from '../components/AdSlot.jsx'
 import InstallGuide from '../components/InstallGuide.jsx'
 import RequestBoard from '../components/RequestBoard.jsx'
 import Balls from '../components/Balls.jsx'
+import HeroBillboard from '../components/HeroBillboard.jsx'
 import { useDrawEvents } from '../drawEvents.js'
 import { formatDrawDate, pad2, useCountdown } from '../drawDate.js'
 
@@ -37,18 +38,7 @@ export default function Draws() {
     <>
       <section className="hero-dark">
         <div className="container hero-grid">
-          <div>
-            <span className="badge badge-dark">회차 데이터</span>
-            <h1 className="display-mega">이번 회차<br />번호 현황</h1>
-            <p className="lead">최신 당첨 번호와, 다음 회차에서 가설별로 아직 남아 있는 조합을 확인하세요. 쌓인 데이터로 가설이 맞았는지는 가설 분석에서 볼 수 있습니다.</p>
-            <div className="hero-actions">
-              {me?.loggedIn
-                ? <Link className="btn btn-primary btn-lg" to="/mypage#make">내 번호 만들기</Link>
-                : <Link className="btn btn-primary btn-lg" to="/try">가입 없이 번호 만들어 보기</Link>}
-              <Link className="btn btn-outline-dark btn-lg" to="/analysis">가설 분석 보기</Link>
-            </div>
-            {error && <p className="notice">서버에 연결하지 못했어요: {error}</p>}
-          </div>
+          <HeroBillboard loggedIn={!!me?.loggedIn} error={error} />
           <div className="hero-cards">
             <div className="card-dark card-back">
               <div className="card-label">최신 회차</div>
