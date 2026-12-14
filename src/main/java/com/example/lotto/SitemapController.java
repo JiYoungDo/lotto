@@ -19,6 +19,8 @@ public class SitemapController {
             "/draws", "/analysis", "/try", "/guide",
             "/guide/start", "/guide/center-numbers", "/guide/lotto-odds",
             "/guide/test-hypothesis", "/guide/play-responsibly", "/guide/install-app",
+            "/guide/lotto-basics", "/guide/gamblers-fallacy", "/guide/read-statistics",
+            "/guide/number-patterns", "/guide/auto-or-manual", "/guide/expected-value",
             "/community", "/terms", "/privacy");
 
     private final DrawRepository repo;

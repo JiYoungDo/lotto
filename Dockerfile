@@ -21,6 +21,8 @@ COPY gradle gradle
 RUN chmod +x gradlew && ./gradlew --no-daemon --version
 COPY src src
 COPY --from=web /web/dist src/main/resources/static
+# 가이드 본문을 미리 채운 HTML (검색·광고 로봇용). static 밖에 둬서 주소로 직접 열리지 않게 한다
+COPY --from=web /web/prerender src/main/resources/prerender
 RUN ./gradlew --no-daemon bootJar -x test \
  && find build/libs -name '*.jar' ! -name '*-plain.jar' -exec cp {} /src/app.jar \;
 

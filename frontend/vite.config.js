@@ -1,9 +1,14 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
+// 게시자 ID는 공개되는 값이다. 빌드 설정이 비어 있어도 ads.txt 와 소유권 meta 는 항상 만들어지도록 기본값을 둔다
+// (광고 노출 여부는 src/ads.js 가 VITE_ADSENSE_CLIENT 로 따로 정한다)
+const DEFAULT_CLIENT = 'ca-pub-9985773287738144'
+
 // AdSense 게시자 ID가 있으면: 사이트 확인용 meta 태그를 넣고, 빌드 결과에 ads.txt 를 만든다
 function adsense(client) {
-  const ok = /^ca-pub-\d+$/.test(client || '')
+  client = client || DEFAULT_CLIENT
+  const ok = /^ca-pub-\d+$/.test(client)
   return {
     name: 'adsense',
     transformIndexHtml: () => (ok ? [{ tag: 'meta', attrs: { name: 'google-adsense-account', content: client }, injectTo: 'head' }] : []),
