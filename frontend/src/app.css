@@ -754,3 +754,17 @@ input[type=file].input { padding: 10px 16px; height: auto; }
   .billboard-slide, .billboard-slide.is-active, .billboard-dot { transition: none; transform: none; }
   .billboard-progress { animation: none; }
 }
+
+/* ---------- 고정 번호 ---------- */
+.fixed-ask-bar { background: #fff8db; border-bottom: 1px solid #f1e2a0; font-size: 14px; }
+.fixed-ask-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+.fixed-ask-link { margin-left: 8px; font-weight: 600; white-space: nowrap; }
+.fixed-ask-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.fixed-ask-card { background: #fff8db; border: 1px solid #f1e2a0; border-radius: 16px; padding: 20px 24px; }
+.fixed-ask-card .caption { margin: 8px 0 14px; }
+.fixed-checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.fixed-list { display: grid; gap: 12px; }
+.fixed-item-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fixed-balls { display: flex; gap: 6px; flex-wrap: wrap; }
+.fixed-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; }
+.fixed-history { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }

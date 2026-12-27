@@ -56,6 +56,8 @@ const RAW = [
 export const CASE_GUIDE = RAW.map((g) => ({ ...g, pips: pips(g.shape) }))
 
 /** 저장한 번호의 출처 이름: null 직접 입력, 0 무작위, 1~9 가설 */
-export const sourceLabel = (caseNo) => (caseNo == null ? '직접 입력' : caseNo === 0 ? '무작위' : `가설 ${caseNo}`)
+// caseNo -1 = 고정 번호 (매주 같은 번호)
+export const sourceLabel = (caseNo) =>
+  caseNo == null ? '직접 입력' : caseNo === -1 ? '고정 번호' : caseNo === 0 ? '무작위' : `가설 ${caseNo}`
 export const summaryLabel = (key) =>
-  key === 'manual' ? '직접 입력' : key === 'random' ? '무작위' : `가설 ${key.replace('case', '')}`
+  key === 'manual' ? '직접 입력' : key === 'fixed' ? '고정 번호' : key === 'random' ? '무작위' : `가설 ${key.replace('case', '')}`

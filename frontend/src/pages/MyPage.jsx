@@ -11,6 +11,7 @@ import ChatThread from '../components/ChatThread.jsx'
 import NotifyToggle from '../components/NotifyToggle.jsx'
 import { useNotify } from '../notify.js'
 import NumberMaker from '../components/NumberMaker.jsx'
+import { onFixedChanged } from '../fixed.js'
 
 // 마이페이지: 가설로 다음 회차 번호를 만들고, 골라서 저장하고, 추첨 결과를 확인
 export default function MyPage() {
@@ -26,6 +27,8 @@ export default function MyPage() {
   })
   const loadRewards = () => fetchMyRewards().then(setRewards).catch(() => {})
   useEffect(() => { if (me?.loggedIn) { load(); loadRewards() } }, [me?.loggedIn]) // eslint-disable-line react-hooks/exhaustive-deps
+  // 상단 배너에서 고정 번호 구매 여부에 답하면 저장된 번호·슬롯이 바뀜
+  useEffect(() => onFixedChanged(() => load()), []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 관리자가 당첨 번호를 등록하면 새로고침 없이 결과를 다시 불러옴
   useDrawEvents((e) => {
@@ -82,6 +85,7 @@ export default function MyPage() {
             <div className="hero-actions">
               <a className="btn btn-primary btn-lg" href="#make">번호 만들기</a>
               <a className="btn btn-outline-dark btn-lg" href="#results">지난 결과</a>
+              <Link className="btn btn-outline-dark btn-lg" to="/fixed">고정 번호</Link>
             </div>
           </div>
           <div className="hero-cards">
@@ -103,7 +107,7 @@ export default function MyPage() {
       <MemberChat />
 
       <RewardPanel rewards={rewards} used={data ? data.nextUsed : null}
-                   generated={data?.nextGenerated} manual={data?.nextManual}
+                   generated={data?.nextGenerated} manual={data?.nextManual} fixed={data?.nextFixed}
                    onAttend={async () => {
                      try {
                        const r = await attendToday()
@@ -194,7 +198,7 @@ export default function MyPage() {
 const REWARD_LABEL = { attend: '출석 체크', catch: '번호 캐치', runner: '공 점프 러너', memory: '번호 기억' }
 const GAME_LINK = { catch: '/draws#catch', runner: '/draws#runner', memory: '/draws#memory' }
 
-function RewardPanel({ rewards: r, used, generated, manual, onAttend }) {
+function RewardPanel({ rewards: r, used, generated, manual, fixed, onAttend }) {
   if (!r) return null
   const barW = (v) => `${Math.min(100, (v / r.max) * 100)}%`
   const left = used == null ? null : Math.max(0, r.limit - used)
@@ -224,7 +228,7 @@ function RewardPanel({ rewards: r, used, generated, manual, onAttend }) {
           <span className="used" style={{ width: barW(Math.min(used ?? 0, r.limit)) }} />
           <span className="free" style={{ width: barW(Math.max(0, r.limit - (used ?? 0))) }} />
         </div>
-        <p className="caption" style={{ marginBottom: 16 }}>진한 부분은 쓴 슬롯{used != null && ` (만든 번호 ${generated ?? 0}줄 + 직접 입력 ${manual ?? 0}줄)`}, 옅은 부분은 아직 쓸 수 있는 슬롯 (전체 막대 = {r.max}줄)</p>
+        <p className="caption" style={{ marginBottom: 16 }}>진한 부분은 쓴 슬롯{used != null && ` (만든 번호 ${generated ?? 0}줄 + 직접 입력 ${manual ?? 0}줄${fixed ? ` + 고정 번호 ${fixed}줄` : ''})`}, 옅은 부분은 아직 쓸 수 있는 슬롯 (전체 막대 = {r.max}줄)</p>
 
         <div className="pool-grid">
           {r.today.map((t) => (

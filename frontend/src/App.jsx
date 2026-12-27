@@ -12,6 +12,7 @@ import { Privacy, Terms } from './pages/Legal.jsx'
 import { GuideIndex, GuideArticle } from './pages/Guide.jsx'
 import DrawDetail from './pages/DrawDetail.jsx'
 import Try from './pages/Try.jsx'
+import FixedNumbers from './pages/FixedNumbers.jsx'
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/community" element={<Community />} />
         <Route path="/account" element={<Account />} />
         <Route path="/mypage" element={<MyPage />} />
+        <Route path="/fixed" element={<FixedNumbers />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/guide" element={<GuideIndex />} />

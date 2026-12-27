@@ -22,9 +22,17 @@ public class TicketService {
     private final AnalysisService analysis;
     private final RewardService rewards;
     private final GeneratedSetRepository generated;
+    private final FixedSetRepository fixedSets;
+    private final FixedCheckRepository fixedChecks;
+
+    /** 고정 번호로 저장한 줄의 출처 (caseNo) */
+    public static final int FIXED_CASE = -1;
 
     public TicketService(TicketRepository tickets, DrawRepository draws, MemberRepository members, AnalysisService analysis,
-                         RewardService rewards, GeneratedSetRepository generated) {
+                         RewardService rewards, GeneratedSetRepository generated,
+                         FixedSetRepository fixedSets, FixedCheckRepository fixedChecks) {
+        this.fixedSets = fixedSets;
+        this.fixedChecks = fixedChecks;
         this.rewards = rewards;
         this.generated = generated;
         this.tickets = tickets;
@@ -39,10 +47,35 @@ public class TicketService {
         return members.findByUsername(username).orElseThrow(() -> new NoSuchElementException("회원을 찾을 수 없습니다.")).getId();
     }
 
-    /** 그 회차에 누군가 이미 저장한 조합들 */
+    /** 그 회차에 누군가 이미 저장했거나 고정 번호로 선점한 조합들 */
     private Set<List<Integer>> takenSets(int round) {
+        return takenSets(round, null);
+    }
+
+    /** exceptMember의 고정 번호는 빼고 센다 (본인 고정 번호는 본인이 저장할 수 있으니까) */
+    private Set<List<Integer>> takenSets(int round, Long exceptMember) {
         Set<List<Integer>> out = new HashSet<>();
         for (Ticket t : tickets.findByRound(round)) out.add(t.numbers());
+        for (FixedSet f : reservedFixed(round)) if (!f.getMemberId().equals(exceptMember)) out.add(f.numbers());
+        return out;
+    }
+
+    /**
+     * 그 회차에 선점 중인 고정 번호: 그 회차부터 쓰는 고정 번호 중, 회원이 "이번엔 안 샀어요"라고 답하지 않은 것.
+     * 아직 답하지 않았거나 샀다고 답했으면 선점이 유지된다.
+     */
+    List<FixedSet> reservedFixed(int round) {
+        Set<Long> declined = new HashSet<>();
+        for (FixedCheck c : fixedChecks.findByRoundAndPurchasedFalse(round)) declined.add(c.getMemberId());
+        return fixedSets.findByStartRoundLessThanEqual(round).stream().filter(f -> !declined.contains(f.getMemberId())).toList();
+    }
+
+    /** 이 회원이 그 회차에 선점 중인 고정 번호 조합 */
+    Set<List<Integer>> myReservedFixed(Long memberId, int round) {
+        boolean declined = fixedChecks.findByMemberIdAndRound(memberId, round).map(c -> !c.isPurchased()).orElse(false);
+        Set<List<Integer>> out = new LinkedHashSet<>();
+        if (declined) return out;
+        for (FixedSet f : fixedSets.findByMemberIdOrderByIdAsc(memberId)) if (f.activeIn(round)) out.add(f.numbers());
         return out;
     }
 
@@ -72,6 +105,8 @@ public class TicketService {
         List<Ticket> saved = tickets.findByRound(round);
         Set<List<Integer>> taken = new HashSet<>();
         for (Ticket t : saved) taken.add(t.numbers());
+        Set<List<Integer>> fixedOnly = new HashSet<>();     // 아직 저장되지 않고 고정 번호로만 선점된 조합
+        for (FixedSet f : reservedFixed(round)) if (taken.add(f.numbers())) fixedOnly.add(f.numbers());
 
         List<Integer> center = next == null ? List.of() : next.center();
         List<Integer> high = next == null ? List.of() : next.high();
@@ -90,6 +125,7 @@ public class TicketService {
         out.put("highSize", high.size());
         out.put("savedTickets", saved.size());
         out.put("savers", saved.stream().map(Ticket::getMemberId).distinct().count());
+        out.put("fixedReserved", fixedOnly.size());   // 고정 번호로 선점된 (아직 저장 전) 조합 수
         out.put("cases", cases);
         return out;
     }
@@ -206,18 +242,24 @@ public class TicketService {
     /**
      * 그 회차 선점 슬롯 사용량. 만든 번호는 저장하지 않아도 한 줄에 한 슬롯을 쓰고(같은 조합을 또 만들어도 따로 센다),
      * 만든 번호를 저장할 때는 더 쓰지 않는다. 직접 입력처럼 만든 적 없는 번호를 저장하면 한 줄에 한 슬롯을 쓴다.
+     * 선점 중인 고정 번호는 저장 여부와 상관없이 한 줄에 한 슬롯을 쓰고, 저장할 때 더 쓰지 않는다.
      */
-    record SlotUsage(int limit, int generated, int manual, Set<List<Integer>> generatedSets) {
-        int used() { return generated + manual; }
+    record SlotUsage(int limit, int generated, int manual, int fixed, Set<List<Integer>> generatedSets, Set<List<Integer>> fixedSets) {
+        int used() { return generated + manual + fixed; }
         int left() { return Math.max(0, limit - used()); }
+        /** 이 조합을 저장할 때 슬롯이 더 드는지 (만든 번호도, 고정 번호도 아니면 든다) */
+        boolean costs(List<Integer> sorted) { return !generatedSets.contains(sorted) && !fixedSets.contains(sorted); }
     }
 
     SlotUsage slotUsage(Long memberId, int round) {
         List<GeneratedSet> gens = generated.findByMemberIdAndRound(memberId, round);
         Set<List<Integer>> genSets = new HashSet<>();
         for (GeneratedSet g : gens) genSets.add(g.numbers());
-        int manual = (int) tickets.findByMemberIdAndRound(memberId, round).stream().filter(t -> !genSets.contains(t.numbers())).count();
-        return new SlotUsage(rewards.limit(memberId, round), gens.size(), manual, genSets);
+        Set<List<Integer>> fixed = myReservedFixed(memberId, round);
+        int manual = (int) tickets.findByMemberIdAndRound(memberId, round).stream()
+                .filter(t -> !genSets.contains(t.numbers()) && !fixed.contains(t.numbers())).count();
+        int fixedCount = (int) fixed.stream().filter(n -> !genSets.contains(n)).count();
+        return new SlotUsage(rewards.limit(memberId, round), gens.size(), manual, fixedCount, genSets, fixed);
     }
 
     /**
@@ -267,7 +309,7 @@ public class TicketService {
         if (round == next) {
             // 다음 회차: 만든 번호는 이미 슬롯을 썼으니 그대로 저장, 만든 적 없는 번호만 슬롯을 더 쓴다
             SlotUsage u = slotUsage(mid, round);
-            long extra = req.sets().stream().filter(n -> n == null || !u.generatedSets().contains(n.stream().sorted().toList())).count();
+            long extra = req.sets().stream().filter(n -> n == null || n.contains(null) || u.costs(n.stream().sorted().toList())).count();
             if (extra > u.left()) {
                 throw new IllegalArgumentException(round + "회에는 지금 " + u.limit() + "줄까지 선점할 수 있어요 (만든 번호 포함 " + u.used()
                         + "줄 사용, 남은 " + u.left() + "줄). 출석 체크나 미니 게임 목표 점수로 슬롯을 늘릴 수 있어요.");
@@ -280,12 +322,17 @@ public class TicketService {
         }
         Set<List<Integer>> mine = new HashSet<>();
         for (Ticket t : existing) mine.add(t.numbers());
-        Set<List<Integer>> taken = takenSets(round);   // 모든 회원이 이 회차에 저장한 조합
+        Set<List<Integer>> taken = takenSets(round, mid);   // 모든 회원이 이 회차에 저장한 조합 + 다른 회원의 고정 번호
+        Set<List<Integer>> othersFixed = new HashSet<>();
+        for (FixedSet f : reservedFixed(round)) if (!f.getMemberId().equals(mid)) othersFixed.add(f.numbers());
 
         int saved = 0;
         for (List<Integer> nums : req.sets()) {
             List<Integer> sorted = validate(nums);
             if (mine.contains(sorted)) throw new IllegalArgumentException(round + "회에 이미 저장한 번호입니다: " + sorted);
+            if (othersFixed.contains(sorted)) {
+                throw new IllegalArgumentException(round + "회에 다른 회원이 매주 고정 번호로 선점한 조합입니다: " + sorted + " (한 조합은 한 명만 가질 수 있어요)");
+            }
             if (!taken.add(sorted)) {
                 throw new IllegalArgumentException(round + "회에 다른 회원이 이미 저장한 조합입니다: " + sorted + " (한 조합은 한 명만 가질 수 있어요)");
             }
@@ -296,7 +343,7 @@ public class TicketService {
         return saved;
     }
 
-    private static List<Integer> validate(List<Integer> n) {
+    static List<Integer> validate(List<Integer> n) {
         boolean ok = n != null && n.size() == 6 && n.stream().allMatch(v -> v != null && v >= 1 && v <= 45)
                 && new HashSet<>(n).size() == 6;
         if (!ok) throw new IllegalArgumentException("1~45 사이의 서로 다른 번호 6개를 입력하세요.");
@@ -374,13 +421,14 @@ public class TicketService {
         out.put("nextUsed", u.used());            // 그중 쓴 슬롯 (만든 줄 + 직접 입력으로 저장한 줄)
         out.put("nextGenerated", u.generated());  // 만든 줄 (저장 여부와 상관없이)
         out.put("nextManual", u.manual());        // 만든 적 없이 저장한 줄
+        out.put("nextFixed", u.fixed());          // 선점 중인 고정 번호 줄
         out.put("tickets", rows);
         out.put("summary", summary);
         return out;
     }
 
     static String caseKey(Integer caseNo) {
-        return caseNo == null ? "manual" : caseNo == 0 ? "random" : "case" + caseNo;
+        return caseNo == null ? "manual" : caseNo == FIXED_CASE ? "fixed" : caseNo == 0 ? "random" : "case" + caseNo;
     }
 
     /** 맞힌 개수 → 등수 (보너스 번호는 저장하지 않으므로 5개 일치는 2·3등을 구분하지 않음) */

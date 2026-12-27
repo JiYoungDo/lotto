@@ -122,3 +122,10 @@ export const fetchRequests = () => request('/api/requests')
 export const writeRequest = (title, content) => request('/api/requests', json('POST', { title, content }))
 export const deleteRequest = (id) => request(`/api/requests/${id}`, { method: 'DELETE' })
 export const setRequestDone = (id, done, note = null) => request(`/api/admin/requests/${id}`, json('PATCH', { done, note }))
+
+// 고정 번호: 매주 같은 번호로 사는 조합을 등록해 매 회차 선점, 회차마다 구매 여부 확인
+export const fetchFixed = () => request('/api/my/fixed')
+export const addFixed = (numbers, memo) => request('/api/my/fixed', json('POST', { numbers, memo }))
+export const updateFixedMemo = (id, memo) => request(`/api/my/fixed/${id}`, json('PATCH', { memo }))
+export const deleteFixed = (id) => request(`/api/my/fixed/${id}`, { method: 'DELETE' })
+export const answerFixed = (round, purchased) => request(`/api/my/fixed/rounds/${round}`, json('POST', { purchased }))
