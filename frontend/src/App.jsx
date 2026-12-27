@@ -1,39 +1,55 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, matchPath } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
-import Draws from './pages/Draws.jsx'
-import Analysis from './pages/Analysis.jsx'
-import Admin from './pages/Admin.jsx'
-import Login from './pages/Login.jsx'
-import SignUp from './pages/SignUp.jsx'
-import Community from './pages/Community.jsx'
-import Account from './pages/Account.jsx'
-import MyPage from './pages/MyPage.jsx'
-import { Privacy, Terms } from './pages/Legal.jsx'
-import { GuideIndex, GuideArticle } from './pages/Guide.jsx'
-import DrawDetail from './pages/DrawDetail.jsx'
-import Try from './pages/Try.jsx'
-import FixedNumbers from './pages/FixedNumbers.jsx'
+import { lazyPage } from './lazyPage.jsx'
+
+// 화면마다 파일을 나눠, 여는 화면의 코드만 내려받는다
+const Draws = lazyPage(() => import('./pages/Draws.jsx'))
+const Analysis = lazyPage(() => import('./pages/Analysis.jsx'))
+const Admin = lazyPage(() => import('./pages/Admin.jsx'))
+const Login = lazyPage(() => import('./pages/Login.jsx'))
+const SignUp = lazyPage(() => import('./pages/SignUp.jsx'))
+const Community = lazyPage(() => import('./pages/Community.jsx'))
+const Account = lazyPage(() => import('./pages/Account.jsx'))
+const MyPage = lazyPage(() => import('./pages/MyPage.jsx'))
+const Privacy = lazyPage(() => import('./pages/Legal.jsx'), 'Privacy')
+const Terms = lazyPage(() => import('./pages/Legal.jsx'), 'Terms')
+const GuideIndex = lazyPage(() => import('./pages/Guide.jsx'), 'GuideIndex')
+const GuideArticle = lazyPage(() => import('./pages/Guide.jsx'), 'GuideArticle')
+const DrawDetail = lazyPage(() => import('./pages/DrawDetail.jsx'))
+const Try = lazyPage(() => import('./pages/Try.jsx'))
+const FixedNumbers = lazyPage(() => import('./pages/FixedNumbers.jsx'))
+
+const PAGES = [
+  ['/draws', Draws],
+  ['/draw/:round', DrawDetail],
+  ['/analysis', Analysis],
+  ['/try', Try],
+  ['/admin', Admin],
+  ['/login', Login],
+  ['/signup', SignUp],
+  ['/community', Community],
+  ['/account', Account],
+  ['/mypage', MyPage],
+  ['/fixed', FixedNumbers],
+  ['/terms', Terms],
+  ['/privacy', Privacy],
+  ['/guide', GuideIndex],
+  ['/guide/:slug', GuideArticle],
+]
+
+/** 이 주소의 화면 파일을 미리 받는다 (첫 화면용) */
+export function preloadPage(pathname) {
+  const path = pathname === '/' ? '/draws' : pathname
+  const found = PAGES.find(([pattern]) => matchPath(pattern, path))
+  return found ? found[1].preload() : Promise.resolve()
+}
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Navigate to="/draws" replace />} />
-        <Route path="/draws" element={<Draws />} />
-        <Route path="/draw/:round" element={<DrawDetail />} />
-        <Route path="/analysis" element={<Analysis />} />
-        <Route path="/try" element={<Try />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<SignUp />} />
-        <Route path="/community" element={<Community />} />
-        <Route path="/account" element={<Account />} />
-        <Route path="/mypage" element={<MyPage />} />
-        <Route path="/fixed" element={<FixedNumbers />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/guide" element={<GuideIndex />} />
-        <Route path="/guide/:slug" element={<GuideArticle />} />
+        {PAGES.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
       </Route>
     </Routes>
   )

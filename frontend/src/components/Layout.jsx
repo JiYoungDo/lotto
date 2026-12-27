@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth.js'
 import { useNotify } from '../notify.js'
@@ -6,6 +6,7 @@ import Disclaimer from './Disclaimer.jsx'
 import AdSlot from './AdSlot.jsx'
 import TermsGate from './TermsGate.jsx'
 import FixedPrompt from './FixedPrompt.jsx'
+import PageError from './PageError.jsx'
 
 // 푸터 위 광고를 보여 줄 화면 (게임이 있는 회차 번호, 로그인·가입·마이페이지·관리자 같은 입력 화면은 제외)
 const BOTTOM_AD_PATHS = ['/analysis', '/community']
@@ -82,7 +83,13 @@ export default function Layout() {
       </header>
       {/* 고정 번호가 있으면 회차마다 "이번 회차도 샀나요?" 질문 (고정 번호 화면에서는 화면 안에 크게 보여 줌) */}
       {me?.loggedIn && !me.termsRequired && pathname !== '/fixed' && <FixedPrompt key={me.username} compact />}
-      {me?.termsRequired && !OPEN_BEFORE_AGREE.includes(pathname) && !pathname.startsWith('/guide') && !pathname.startsWith('/draw/') ? <TermsGate /> : <Outlet />}
+      {me?.termsRequired && !OPEN_BEFORE_AGREE.includes(pathname) && !pathname.startsWith('/guide') && !pathname.startsWith('/draw/') ? <TermsGate /> : (
+        <PageError path={pathname}>
+          <Suspense fallback={<section className="section"><div className="container"><p className="empty">불러오는 중…</p></div></section>}>
+            <Outlet />
+          </Suspense>
+        </PageError>
+      )}
       {BOTTOM_AD_PATHS.includes(pathname) && <AdSlot key={pathname} type="bottom" />}
       <footer className="footer-dark">
         <div className="container">
